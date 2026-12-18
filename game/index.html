@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Duel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="app" data-screen="title">
+
+  <!-- ================= TITLE SCREEN ================= -->
+  <section id="screen-title" class="screen screen-title active" aria-label="Emberfall Duel">
+    <div class="embers" aria-hidden="true"></div>
+    <div class="title-card">
+      <p class="eyebrow">A DUEL OF EMBERS &amp; ASH</p>
+      <h1 class="logo">EMBERFALL <span>DUEL</span></h1>
+      <p class="tagline">Two heroes. Thirty life each. One deck of fire and stone.<br>Out-play the Ashen Warden before the embers die.</p>
+      <div class="title-actions">
+        <button id="btn-start" class="btn btn-primary" type="button">Start Duel</button>
+        <button id="btn-help" class="btn btn-ghost" type="button">How to Play</button>
+      </div>
+      <div id="help-panel" class="help-panel" hidden>
+        <h2>How to Play</h2>
+        <ul>
+          <li><b>Life:</b> both heroes start at <b>30</b>. Drop the Ashen Warden to <b>0</b> to win.</li>
+          <li><b>Energy:</b> your maximum rises by <b>1</b> each turn (up to <b>10</b>) and refills each turn.</li>
+          <li><b>Cards:</b> you open with 4 cards and draw 1 at the start of every turn.</li>
+          <li><b>Creatures:</b> click a hand card to summon it (max 5 on your side). A creature can attack from your next turn.</li>
+          <li><b>Attacking:</b> click your creature, then click an enemy creature or the enemy hero. Both sides trade damage.</li>
+          <li><b>Spells:</b> click a spell card, then click its target. Spells resolve at once.</li>
+          <li><b>Keys:</b> <b>1&ndash;7</b> play a hand card &middot; <b>Space</b> End Turn &middot; <b>Esc</b> cancel selection.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="title-foot">AN ORIGINAL GAME &middot; NO NETWORK &middot; KEYBOARD + MOUSE</p>
+  </section>
+
+  <!-- ================= TABLE SCREEN ================= -->
+  <section id="screen-table" class="screen screen-table" aria-label="Battle table">
+    <div class="table-glow" aria-hidden="true"></div>
+
+    <!-- Enemy hero row -->
+    <header class="hero-row enemy-row">
+      <div class="hero-portrait enemy-portrait" aria-hidden="true"><span class="portrait-glyph">&#9819;</span></div>
+      <div class="hero-info">
+        <div class="hero-name">ASHEN WARDEN <span class="hero-sub">AI ADVERSARY</span></div>
+        <div class="hero-vitals">
+          <div class="hero-hp-wrap" title="Enemy life">
+            <span class="vital-label">LIFE</span>
+            <span class="hero-hp" id="enemy-hp">30</span>
+            <span class="hero-hp-max">/30</span>
+          </div>
+          <div class="hero-energy" id="enemy-energy-wrap" title="Enemy energy">
+            <span class="vital-label">ENERGY</span>
+            <span id="enemy-energy">0/0</span>
+          </div>
+        </div>
+      </div>
+      <div class="enemy-hand-wrap">
+        <div id="enemy-hand" class="enemy-hand" aria-label="Enemy hand"></div>
+        <span class="hand-count">ENEMY HAND &middot; <b id="enemy-hand-count">0</b></span>
+      </div>
+    </header>
+
+    <!-- Enemy creatures -->
+    <div id="enemy-board" class="board board-enemy" aria-label="Enemy creatures"></div>
+
+    <!-- Centre strip -->
+    <div class="centre-strip">
+      <div class="turn-banner" id="turn-banner">YOUR TURN</div>
+      <div class="hint" id="hint">Select a card to play, or a creature to attack.</div>
+      <div class="centre-right">
+        <div class="deck-count">DECK <b id="player-deck-count">0</b></div>
+        <button id="btn-end-turn" class="btn btn-end" type="button" disabled>End Turn <span class="key-hint">Space</span></button>
+      </div>
+    </div>
+
+    <!-- Player creatures -->
+    <div id="player-board" class="board board-player" aria-label="Your creatures"></div>
+
+    <!-- Player hero + hand + battle log -->
+    <footer class="player-zone">
+      <div class="player-hero">
+        <div class="hero-portrait player-portrait" aria-hidden="true"><span class="portrait-glyph">&#9812;</span></div>
+        <div class="hero-info">
+          <div class="hero-name">EMBER KNIGHT <span class="hero-sub">YOU</span></div>
+          <div class="hero-vitals">
+            <div class="hero-hp-wrap" title="Your life">
+              <span class="vital-label">LIFE</span>
+              <span class="hero-hp" id="player-hp">30</span>
+              <span class="hero-hp-max">/30</span>
+            </div>
+            <div class="hero-energy" id="player-energy-wrap" title="Your energy">
+              <span class="vital-label">ENERGY</span>
+              <span id="player-energy">0/0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="player-hand" class="player-hand" aria-label="Your hand"></div>
+      <aside class="battle-log" aria-label="Battle log">
+        <div class="log-title">BATTLE LOG</div>
+        <ul id="log-list" class="log-list"></ul>
+      </aside>
+    </footer>
+  </section>
+
+  <!-- ================= WIN SCREEN ================= -->
+  <section id="screen-win" class="screen screen-result screen-win" aria-label="Victory">
+    <div class="result-emblem">&#9819;</div>
+    <h2 class="result-title">VICTORY</h2>
+    <p class="result-sub">The Ashen Warden crumbles to cinders. The embers are yours.</p>
+    <div class="result-record" id="win-record">Wins 0 &middot; Losses 0</div>
+    <button id="btn-win-again" class="btn btn-primary" type="button">Play Again</button>
+  </section>
+
+  <!-- ================= LOSS SCREEN ================= -->
+  <section id="screen-loss" class="screen screen-result screen-loss" aria-label="Defeat">
+    <div class="result-emblem">&#128128;</div>
+    <h2 class="result-title">DEFEAT</h2>
+    <p class="result-sub">Your flame gutters out. The Warden's embers claim the table.</p>
+    <div class="result-record" id="loss-record">Wins 0 &middot; Losses 0</div>
+    <button id="btn-loss-again" class="btn btn-primary" type="button">Play Again</button>
+  </section>
+
+  <!-- Floating damage numbers -->
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
